@@ -43,7 +43,7 @@ If you already have your system on an nvme you can create a zvol and use it as a
 >_will add a guide to create a temporary l2arc for your storage pool later_
 ---
 ## **Nordix - Zpool Storage Guide**
-### `1`
+### `1.`
  - **Locate your drives**
 ```Fish
 lsblk
@@ -106,7 +106,7 @@ The SATA SDD is:
 /dev/sdd
 ```
 ---
-### `2`
+### `2.`
  - **Erase the drives**
 
 ```Fish
@@ -119,7 +119,7 @@ sudo wipefs -a --force /dev/sdd
 > _With the --force flag, you may need to run the command twice to be sure you have forced your deletion_
 ---
 
-### `3`
+### `3.`
  - Disk By-Id
 > According to the current ZFS documentation, they recommend not creating zpools with device /dev/sdX or /dev/nvmeX, but instead it is recommended to use disk by-id. It is possible to use device name but it can cause problems. Make it a practice to always create zpools with disk By-Id.
 We use this command to display the disk by-id of our devices:
@@ -175,7 +175,7 @@ For SATA Devices it is "ata" that we will use. My list will then look like this
 > _If you feel unsure about always using the terminal, it is also fine to use your file manager and then locate your drive in the directory /dev/disk/by-id/ and then copy the entire search path to it to use in the zpool creation._
 ---
 
-### `4`
+### `4.`
  - **Zpool create tank**
 This will create a fast Stripe HDD pool, make sure your HDD is in good condition and that it is okay. 
 We set a number of options here that are not zpool options with -O, these are dataset options and we set them now so that all the datasets we create later inherit these options, this means that you do not need to set these options anymore than when creating this zpool. If you want other options or individual options on your datasets, it is perfectly possible to only set them on the current dataset and these options will then be overriden
@@ -211,7 +211,7 @@ tank /dev/disk/by-id/ata-HUH728080ALN600_2EHXRH1X /dev/disk/by-id/ata-HUH728080A
 > _I have set the option autoexpand=on
 even though this is a stripe pool, this is because I will run my special vdev's in mirror and if I later want to upgrade to a larger SSD, it will now automatically accept a larger SSD_
 ---
-### `5`
+### `5.`
 **Special Vdev** - _a must_
 - This will add two SATA SSD disks in mirror for special vdevs, when the storage capacity on the special vdev is low and the zpool is large, i prefer to just store metadata on them.
 - This is a large HDD pool for Virtual Machines, media and gaming, so setting the options to store small files on special vdevs is not really necessary.
@@ -232,7 +232,7 @@ sudo zpool add -f \
 tank special mirror /dev/disk/by-id/ata-INTEL_SSDSC2CW120A3_CVCV430601BD120BGN /dev/disk/by-id/ata-KINGSTON_SA400S37120G_50026B767B0067D9
 ```
 ---
-### `6`
+### `6.`
  - **Create a Dataset** 
 Now we can create a dataset on this awesome tank and since we already set up the dataset options on this tank, they inherit these when we create new datasets, only if we want changed options do we need to set them, this time we run as the pool is prepared
  - Import your zpool once with force, so that zfs will include it in its cache
@@ -254,7 +254,7 @@ tank/library
 sudo chown core:core -R /home/core/Library/
 ```
 ---
-### `7`
+### `7.`
 - **The Test**
   
 Now I got a directory mounted in my home called Library, can we test this with nx-mv and see if we managed to get satisfactory results
