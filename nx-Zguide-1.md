@@ -29,10 +29,9 @@ no bad sections, so they are perfect for acting as a fast, nice home lab zpool
 for a regular home computer you will probably never have problems with healthy drives in the stripe.
 
 ---
-
-> ⚠️ </br>
+### `!`
 **_Always make sure your HDD's have good ventilation and that their mounting has vibration damping, if any of this is lacking in your setup you can drastically minimize the lifespan of your HDD's._** </br>
-> 🚫 </br>
+### `[X]`
 **_Never expose your HDD to shocks and make sure to never drop one while mounting, this is guaranteed to destroy it instantly._**
 ---
 According to my tests with compression, you get varied results on media and games, 
@@ -44,7 +43,7 @@ If you already have your system on an nvme you can create a zvol and use it as a
 >_will add a guide to create a temporary l2arc for your storage pool later_
 ---
 ## **Nordix - Zpool Storage Guide**
- _**1️⃣**_
+### `1`
  - **Locate your drives**
 ```Fish
 lsblk
@@ -107,7 +106,7 @@ The SATA SDD is:
 /dev/sdd
 ```
 ---
-**_2️⃣_**
+### `2`
  - **Erase the drives**
 
 ```Fish
@@ -119,7 +118,8 @@ sudo wipefs -a --force /dev/sdd
 ```
 > _With the --force flag, you may need to run the command twice to be sure you have forced your deletion_
 ---
-**_3️⃣_**
+
+### `3`
  - Disk By-Id
 > According to the current ZFS documentation, they recommend not creating zpools with device /dev/sdX or /dev/nvmeX, but instead it is recommended to use disk by-id. It is possible to use device name but it can cause problems. Make it a practice to always create zpools with disk By-Id.
 We use this command to display the disk by-id of our devices:
@@ -174,12 +174,13 @@ For SATA Devices it is "ata" that we will use. My list will then look like this
 > _If you are not using SATA devices but perhaps NVME or USB, replace "ata" with nvme or usb._
 > _If you feel unsure about always using the terminal, it is also fine to use your file manager and then locate your drive in the directory /dev/disk/by-id/ and then copy the entire search path to it to use in the zpool creation._
 ---
-**_4️⃣_**
+
+### `4`
  - **Zpool create tank**
 This will create a fast Stripe HDD pool, make sure your HDD is in good condition and that it is okay. 
 We set a number of options here that are not zpool options with -O, these are dataset options and we set them now so that all the datasets we create later inherit these options, this means that you do not need to set these options anymore than when creating this zpool. If you want other options or individual options on your datasets, it is perfectly possible to only set them on the current dataset and these options will then be overriden
 
-**⚠️**⬇️
+### `!`
 >Remember to always set ashift correctly, modern NVME SSD, SATA SDD and HDD usually always have 4k (4096) sectors, your devices will lie to you and the system and often show 512 sectors, this is to be compatible with windows, Windows still runs today with the same kernel and file system it had when it was released in 1993, therefore, as a hardware manufacturer, you must comply with these ancient specifications. 
 you cannot trust what the system says that your device has for sectors.
 > To be completely sure what your devices have for sectors, go to your manufacturer's website and check the specifications, however, it is very safe to believe that you have 4k (4096) sectors and there we set ashift=12, some of the very latest and sharpest NVME can have 8K (8192) sectors and then you set ashift=13
@@ -210,7 +211,7 @@ tank /dev/disk/by-id/ata-HUH728080ALN600_2EHXRH1X /dev/disk/by-id/ata-HUH728080A
 > _I have set the option autoexpand=on
 even though this is a stripe pool, this is because I will run my special vdev's in mirror and if I later want to upgrade to a larger SSD, it will now automatically accept a larger SSD_
 ---
-**_5️⃣_**
+### `5`
 **Special Vdev** - _a must_
 - This will add two SATA SSD disks in mirror for special vdevs, when the storage capacity on the special vdev is low and the zpool is large, i prefer to just store metadata on them.
 - This is a large HDD pool for Virtual Machines, media and gaming, so setting the options to store small files on special vdevs is not really necessary.
@@ -220,7 +221,7 @@ I'm using older SATA SSDs (an old Intel and an old Kingstone) here that I don't 
 then one can break and you have the chance to replace it, mirroring also gives increased read speed,
 like stripe but only for reads, not for writes, which is not relevant for special vdev anyway.
 
-⚠️ </br>
+### `!`
 > Remember that if you use a special vdev for metadata, all data on the entire zpool will be lost if you delete or remove this special vdev. </br>
 > Always set ashift for your special vdefv to match the zpool they are to be connected to in our zpool configuration
  
@@ -231,7 +232,7 @@ sudo zpool add -f \
 tank special mirror /dev/disk/by-id/ata-INTEL_SSDSC2CW120A3_CVCV430601BD120BGN /dev/disk/by-id/ata-KINGSTON_SA400S37120G_50026B767B0067D9
 ```
 ---
-**_6️⃣_**
+### `6`
  - **Create a Dataset** 
 Now we can create a dataset on this awesome tank and since we already set up the dataset options on this tank, they inherit these when we create new datasets, only if we want changed options do we need to set them, this time we run as the pool is prepared
  - Import your zpool once with force, so that zfs will include it in its cache
@@ -253,7 +254,7 @@ tank/library
 sudo chown core:core -R /home/core/Library/
 ```
 ---
-**_7️⃣_**
+### `7`
 - **The Test**
   
 Now I got a directory mounted in my home called Library, can we test this with nx-mv and see if we managed to get satisfactory results
